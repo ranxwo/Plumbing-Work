@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ประปาหมู่บ้านนาแปน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px 'Noto Sans Thai',system-ui,sans-serif;background:#F0F9FF;color:#0C3B5C;padding-bottom:80px}
+.hd{background:#0891D1;color:#fff;padding:12px 16px}.hd.old{background:#D97706}
+.hd small{font-size:14px}.hd b{font-size:26px;font-weight:500;display:block;line-height:1.3}
+.mn{display:flex;align-items:center;justify-content:space-between}
+.mn button{background:#FFC93C;color:#5A3B00;border:0;border-radius:10px;padding:6px 16px;font:inherit;font-size:22px;font-weight:500}
+.bar{height:10px;background:rgba(0,0,0,.25);border-radius:9px;margin:8px 0 4px}.bar i{display:block;height:10px;background:#FFC93C;border-radius:9px}
+.w{padding:12px 14px;max-width:560px;margin:auto}
+.ch{display:inline-block;padding:7px 14px;margin:0 6px 8px 0;border-radius:99px;border:1px solid #7DD3FC;background:#fff;font-size:15px}.ch.on{background:#0891D1;color:#fff}
+.it{background:#fff;border-left:6px solid #F59E0B;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.it.ok{border-color:#16A34A}
+.bt{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:18px;font-weight:500;background:#16A34A;color:#fff;margin-top:10px}
+.bt.s{background:#fff;color:#0C3B5C;border:1px solid #7DD3FC}.bt.r{background:#fff;color:#B91C1C;border:1px solid #FCA5A5}
+.cd{background:#fff;border-radius:16px;border:1px solid #BAE6FD;padding:12px 14px}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid #7DD3FC;border-radius:10px}
+#in{font-size:40px;text-align:center;border:3px solid #FFB300;background:#FFFBEB}
+.rw{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:7px 0;border-bottom:1px dashed #BAE6FD}
+.rw small{display:block;font-size:13px;color:#3D6E8F}.rw span{font-size:20px;font-weight:500}.rw b{font-size:28px;font-weight:500}
+.nv{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #BAE6FD}
+.nv a{flex:1;text-align:center;padding:14px 0;font-size:15px}.nv a.on{color:#0891D1;font-weight:500;background:#E0F2FE}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#14532D;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9}
+#sheets{display:none}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body>:not(#sheets){display:none!important}body{background:#fff;padding:0}#sheets{display:block}
+ .sh{height:194mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always}.sh:last-child{page-break-after:auto}
+ .rc{border:1px dashed #888;padding:2mm;font-size:11.5pt;line-height:1.25;color:#000}
+ .rb{border:1.5px solid #000;padding:2mm 3mm;height:100%}
+ .rc table{width:100%;border-collapse:collapse}.rc td{border:1px solid #000;padding:1px 4px}.rc .t{font-size:17pt}
+}
+</style></head><body>
+<div id="app"></div><div id="sheets"></div><div id="toast"></div>
+<script>
+const API='วาง URL ของ Apps Script ที่นี่';
+const TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const $=s=>document.querySelector(s),A=$('#app');
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),NOW=ym(new Date());
+const mt=m=>{const[y,n]=m.split('-');return TH[n-1]+' '+(+y+543)};
+const fd=d=>{if(!d)return'';const[a,b,c]=d.split('-');return c+'/'+b+'/'+String((+a+543)%100)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let U=JSON.parse(localStorage.u||'null'),M=NOW,D,moo=0,todo=0,q='',tab='m',cur,ci=0,tt;
+
+function baht(n){const d=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],u=['','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'],t=String(n),L=t.length;let s='';
+ for(let i=0;i<L;i++){const c=+t[i],p=L-1-i;if(!c)continue;
+  if(p==1&&c==1);else if(p==1&&c==2)s+='ยี่';else if(p==0&&c==1&&L>1&&t[L-2]!='0')s+='เอ็ด';else s+=d[c];s+=u[p]}
+ return(s||'ศูนย์')+'บาทถ้วน'}
+async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify({...o,user:U&&U.n,pin:U&&U.p})}),j=await r.json();if(j.error)throw Error(j.error);return j}
+function toast(h,ms=4000){const t=$('#toast');t.innerHTML=h;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms)}
+
+async function login(){
+ A.innerHTML='<div class="w"><h2>ประปาหมู่บ้านนาแปน</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button></div>';
+ try{$('#n').innerHTML=(await api({act:'staff'})).staff.map(s=>`<option>${esc(s)}</option>`).join('')}catch(e){alert('เชื่อมต่อไม่ได้: '+e.message)}}
+async function go(){try{const n=$('#n').value,p=$('#p').value;U={n,p};U.r=(await api({act:'login'})).role;localStorage.u=JSON.stringify(U);load()}catch(e){alert(e.message);U=null}}
+function lo(){localStorage.removeItem('u');U=null;login()}
+async function load(){
+ A.innerHTML='<div class="w">กำลังโหลด…</div>';
+ try{D=await api({act:'data',month:M});show()}catch(e){alert(e.message);A.innerHTML='<div class="w"><button class="bt" onclick="load()">ลองใหม่</button><button class="bt s" onclick="lo()">เปลี่ยนผู้ใช้</button></div>'}}
+function mv(d){const[y,n]=M.split('-').map(Number),m=ym(new Date(y,n-1+d,1));if(m>NOW)return;if(m<NOW&&!confirm('เปิดดูเดือน '+mt(m)+' ?'))return;M=m;load()}
+
+const moos=()=>[...new Set(D.H.map(h=>h.moo))].sort((a,b)=>a-b);
+const chips=()=>'<div>'+[0,...moos()].map(m=>`<span class="ch ${moo==m?'on':''}" onclick="moo=${m};ci=0;show()">${m?'หมู่ '+m:'ทั้งหมด'}</span>`).join('')+'</div>';
+const pl=()=>D.H.filter(h=>h.cur&&(!moo||h.moo==moo));
+
+function show(){
+ const dn=D.H.filter(h=>h.cur).length,T={m:'กำลังจดมิเตอร์ของเดือน',c:'คัดลอกลงสมุด เดือน',p:'พิมพ์ใบเสร็จ เดือน'};
+ A.innerHTML=`<div class="hd ${M<NOW?'old':''}"><div class="mn"><div><small>${T[tab]}</small><b>${mt(M)}</b></div><div><button onclick="mv(-1)">‹</button> <button onclick="mv(1)">›</button></div></div>
+ ${M<NOW?'<small>คุณกำลังดูเดือนที่ผ่านมา</small><br>':''}<div class="bar"><i style="width:${D.H.length?dn*100/D.H.length:0}%"></i></div>
+ <small>จดแล้ว ${dn} / ${D.H.length} หลัง · ${esc(U.n)} <u onclick="lo()">ออก</u></small></div><div class="w" id="B"></div>
+ <div class="nv">${[['m','จดมิเตอร์'],['c','คัดลอกลงสมุด'],['p','พิมพ์ใบเสร็จ']].map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';show()">${t[1]}</a>`).join('')}</div>`;
+ ({m:viewM,c:viewC,p:viewP})[tab]()}
+
+/* ---- จดมิเตอร์ ---- */
+function viewM(){
+ $('#B').innerHTML=chips()+`<input placeholder="ค้นหาชื่อ หรือ เลขที่บ้าน" value="${esc(q)}" oninput="q=this.value;lm()"><label style="display:block;margin:8px 0"><input type="checkbox" style="width:auto" ${todo?'checked':''} onchange="todo=this.checked?1:0;lm()"> ดูเฉพาะที่ยังไม่จด</label><div id="L"></div>`;lm()}
+function lm(){
+ const L=D.H.filter(h=>(!moo||h.moo==moo)&&(!todo||!h.cur)&&(!q||(h.name+' '+h.no).includes(q)));
+ $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur?'ok':''}" onclick="ent('${h.id}')"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo}${h.cur?' · เลข '+h.cur.cur+' · '+h.cur.total+' บาท':''}</small></div><span>${h.cur?'✓ จดแล้ว':'ยังไม่จด'}</span></div>`).join('')||'<p>ไม่พบรายชื่อ</p>'}
+function ent(id){
+ const h=D.H.find(x=>x.id==id),r=h.cur;cur=h;
+ $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">${esc(h.name)}</h2><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} มาตรวัด ${esc(h.meter)}</small>
+ ${r?`<p style="background:#FEF3C7;padding:8px;border-radius:10px">จดไว้แล้ว (${r.cur}) แก้เลขได้ด้านล่าง</p>`:''}
+ <div class="rw"><span>เลขเดือนที่แล้ว</span><b>${h.prevCur}</b></div><p>เลขมิเตอร์ตอนนี้ คือ?</p>
+ <input id="in" type="number" inputmode="numeric" value="${r?r.cur:''}" oninput="calc()"><div id="cc" style="background:#DCFCE7;border-radius:12px;padding:10px;margin-top:10px;color:#14532D"></div></div>
+ <button class="bt" onclick="sv(this)">${r?'บันทึกการแก้ไข':'บันทึก แล้วไปบ้านถัดไป'}</button>${r?'<button class="bt r" onclick="cx()">ยกเลิกรายการนี้</button>':''}`;
+ calc();$('#in').focus()}
+function calc(){
+ const v=$('#in').value,u=v===''?null:v-cur.prevCur,P=+D.S.price,F=+D.S.fee;
+ $('#cc').innerHTML=u===null?'กรอกเลขมิเตอร์':u<0?'<span style="color:#B91C1C">เลขน้อยกว่าเดือนที่แล้ว ตรวจอีกครั้ง</span>':`ใช้น้ำ <b>${u}</b> หน่วย<br>ค่าน้ำ ${u*P} + ค่าธรรมเนียม ${F}<br><span style="font-size:30px;font-weight:500">รวม ${u*P+F} บาท</span>`}
+async function sv(b){
+ const v=$('#in').value,h=cur;if(v==='')return alert('กรอกเลขมิเตอร์ก่อน');const u=v-h.prevCur;
+ if(u<0)return alert('เลขน้อยกว่าเดือนที่แล้ว กรุณาตรวจเลขอีกครั้ง\n(ถ้าเปลี่ยนมิเตอร์ใหม่ แจ้งผู้ใหญ่บ้าน)');
+ if(u==0&&!confirm('ไม่ได้ใช้น้ำเลยใช่ไหม?'))return;
+ if(h.avg&&u>Math.max(h.avg*3,30)&&!confirm(`เดือนนี้ใช้ ${u} หน่วย ปกติใช้ประมาณ ${Math.round(h.avg)} หน่วย ถูกต้องไหม?`))return;
+ const i=D.H.filter(x=>!moo||x.moo==moo).findIndex(x=>x.id==h.id),isNew=!h.cur;b.disabled=true;
+ try{await api({act:'save',month:M,hid:h.id,cur:+v});D=await api({act:'data',month:M})}catch(e){b.disabled=false;return alert(e.message)}
+ const nx=D.H.filter(x=>!moo||x.moo==moo).slice(i+1).find(x=>!x.cur);
+ show();toast('บันทึกแล้ว ✓'+(isNew?` <u onclick="undo('${h.id}')">ยกเลิก</u>`:''),10000);if(nx)ent(nx.id)}
+async function undo(id){try{await api({act:'cancel',month:M,hid:id});D=await api({act:'data',month:M});show();toast('ยกเลิกแล้ว')}catch(e){alert(e.message)}}
+async function cx(){if(!confirm('ยกเลิกรายการจดของ '+cur.name+' ?'))return;await undo(cur.id)}
+
+/* ---- คัดลอกลงสมุด ---- */
+function viewC(){
+ const L=pl();if(!L.length){$('#B').innerHTML=chips()+'<p>ยังไม่มีบ้านที่จดแล้ว</p>';return}
+ ci=Math.min(ci,L.length-1);
+ const h=L[ci],r=h.cur,ok=r.written=='Y',nw=L.filter(x=>x.cur.written=='Y').length,P=D.S.price,
+ w=(l,s,v)=>`<div class="rw"><div><small>${l}</small><span>${s}</span></div><b>${v}</b></div>`;
+ $('#B').innerHTML=chips()+`<p>เขียนแล้ว ${nw} / ${L.length} · บ้านที่ ${ci+1}</p><div class="cd">
+ <small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} · ${ok?'✓ เขียนแล้ว':'ยังไม่ได้เขียน'}</small>
+ ${w('เลขที่ (ใบเสร็จ)','',r.receipt)}${w('นาย / นาง / นางสาว',esc(h.name),'')}
+ ${w('1. จดเดือนนี้ วันที่',fd(r.date),r.cur)}${w('จดเดือนก่อน วันที่',fd(h.prevDate)||'-',r.prev)}
+ ${w(`หน่วยละ ${P} บาท จำนวน`,r.units+' หน่วย',r.water)}${w('2. ค่าบริการทั่วไป','เว้นว่าง','')}${w('3. ค่าค้างชำระเดือนก่อน','เว้นว่าง','')}${w('4. ค่าธรรมเนียม','',r.fee)}
+ <div style="background:#DCFCE7;border-radius:12px;padding:8px 12px;margin-top:8px;color:#14532D"><div class="mn"><span>รวมเป็นเงิน</span><b style="font-size:34px">${r.total} บาท</b></div>ตัวหนังสือ: (${baht(r.total)})</div></div>
+ <div style="display:flex;gap:8px"><button class="bt s" style="flex:1" onclick="ci=Math.max(0,ci-1);viewC()">‹ ก่อนหน้า</button><button class="bt" style="flex:2" onclick="wd('${h.id}','Y')">เขียนครบแล้ว บ้านถัดไป</button></div>
+ ${ok?`<button class="bt s" onclick="wd('${h.id}','')">ทำเครื่องหมายว่ายังไม่ได้เขียน</button>`:''}`}
+function wd(id,v){
+ const h=D.H.find(x=>x.id==id);h.cur.written=v;api({act:'written',month:M,hid:id,v}).catch(e=>alert(e.message));
+ if(v)ci=Math.min(ci+1,pl().length-1);viewC()}
+
+/* ---- พิมพ์ใบเสร็จ A4 (4 ใบ/แผ่น) ---- */
+function viewP(){
+ const n=pl().length;
+ $('#B').innerHTML=chips()+`<div class="cd"><p>จะพิมพ์ใบเสร็จ <b>${n}</b> ใบ (${Math.ceil(n/4)} แผ่น A4 แนวนอน แผ่นละ 4 ใบ)</p><p style="font-size:14px">ตั้งค่าตอนพิมพ์: กระดาษ A4 แนวนอน ขนาด 100% ไม่ย่อ และใช้คอมพิวเตอร์พิมพ์จะง่ายที่สุด</p></div><button class="bt" onclick="pr()">พิมพ์ใบเสร็จ</button>`}
+function pr(){
+ const L=pl();if(!L.length)return alert('ยังไม่มีรายการ');let s='';
+ for(let i=0;i<L.length;i+=4)s+='<div class="sh">'+L.slice(i,i+4).map(rc).join('')+'</div>';
+ $('#sheets').innerHTML=s;print()}
+function rc(h){
+ const r=h.cur,S=D.S,fx='display:flex;justify-content:space-between';
+ return`<div class="rc"><div class="rb"><div style="text-align:center;font-weight:500;font-size:14pt">ใบเสร็จรับเงินค่าน้ำประปา</div><div style="text-align:center">${esc(S.title)}</div>
+ <div style="${fx}"><span>เลขที่ <b>${r.receipt}</b></span><span>ประจำเดือน ${mt(M)}</span></div>
+ <div style="${fx}"><span>ผู้ใช้น้ำเลขที่ ${esc(h.id)}</span><span>มาตรวัด ${esc(h.meter)}</span></div>
+ <div style="font-size:13pt"><b>${esc(h.name)}</b> (บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo})</div>
+ <table><tr><td>จดเดือนนี้ ${fd(r.date)} อ่านได้ <b>${r.cur}</b><br>จดเดือนก่อน ${fd(h.prevDate)||'-'} อ่านได้ <b>${r.prev}</b><br>ใช้ <b>${r.units}</b> หน่วย x ${S.price} บาท</td><td align="right" class="t">${r.water}</td></tr>
+ <tr><td>ค่าบริการทั่วไป</td><td align="right">-</td></tr><tr><td>ค่าค้างชำระเดือนก่อน</td><td align="right">-</td></tr>
+ <tr><td>ค่าธรรมเนียม</td><td align="right">${r.fee}</td></tr>
+ <tr><td><b>รวมเป็นเงิน</b> (${baht(r.total)})</td><td align="right" class="t"><b>${r.total}</b></td></tr></table>
+ <div style="${fx};text-align:center;margin-top:7mm"><span style="width:48%;border-top:1px dotted #000">ผู้รับเงิน ..../..../....</span><span style="width:48%;border-top:1px dotted #000">เหรัญญิก ${esc(S.treasurer||'')}</span></div></div></div>`}
+
+U?load():login();
+</script></body></html>
