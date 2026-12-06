@@ -182,10 +182,10 @@ function pay1(id){
  $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">${esc(h.name)}</h2><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} · เลขที่ ${r.receipt}</small>
  <div class="rw"><span>ค่าน้ำ ${r.units} หน่วย</span><b>${r.water}</b></div><div class="rw"><span>ค่าธรรมเนียม</span><b>${r.fee}</b></div><div class="rw"><span>ค่าค้างชำระเดือนก่อน</span><b>${r.arrears}</b></div>
  <div style="background:${r.paid?'#DCFCE7':'#FEF3C7'};border-radius:12px;padding:10px;margin-top:10px"><div class="mn"><span>รวมเป็นเงิน</span><b style="font-size:36px">${r.total} บาท</b></div>${r.paid?'✓ รับเงินแล้ว '+fd(r.paidDate)+' โดย '+esc(r.paidBy):'ยังไม่ได้รับเงิน'}</div></div>
- ${r.paid?'<button class="bt r" onclick="pay2(0)">ยกเลิกการรับเงิน</button>':'<button class="bt" onclick="pay2(1)">รับเงินแล้ว</button>'}`}
+ ${r.paid?'<button class="bt r" onclick="pay2(0)">ยกเลิกการรับเงิน</button>':`<button class="bt" onclick="pay2(1)">บันทึกรับเงิน ${r.total} บาท</button>`}`}
 async function pay2(y){
  const h=cur,r=h.cur;
- if(!confirm(y?`รับเงิน ${r.total} บาท จาก ${h.name} ใช่ไหม?`:'ยกเลิกการรับเงินของ '+h.name+' ?'))return;
+ if(!confirm(y?`บันทึกรับเงิน ${r.total} บาท จาก ${h.name} ใช่ไหม?`:'ยกเลิกการรับเงินของ '+h.name+' ?'))return;
  try{await api({act:'pay',month:M,hid:h.id,v:y?'Y':''});D=await api({act:'data',month:M})}catch(e){return alert(e.message)}
  show();toast(y?`บันทึกรับเงินแล้ว ✓ <u onclick="pay3('${h.id}')">ยกเลิก</u>`:'ยกเลิกการรับเงินแล้ว',10000)}
 async function pay3(id){try{await api({act:'pay',month:M,hid:id,v:''});D=await api({act:'data',month:M});show();toast('ยกเลิกแล้ว')}catch(e){alert(e.message)}}
