@@ -197,10 +197,14 @@ function viewS(){
  isC=String(D.S.closed||'').split(',').includes(M),
  cd=(l,v,c)=>`<div style="flex:1;min-width:44%;background:${c};border-radius:14px;padding:10px 12px"><small>${l}</small><div style="font-size:26px;font-weight:500">${v}</div></div>`,
  rw=(h,v,f)=>`<div class="it" onclick="${f}"><b>${esc(h.no)}  ${esc(h.name)}</b><span>${v}</span></div>`;
- $('#B').innerHTML=chips()+`<div style="display:flex;flex-wrap:wrap;gap:8px">${cd('ต้องเก็บ (บาท)',tot,'#E0F2FE')}${cd('เก็บแล้ว',got,'#DCFCE7')}${cd('ค้างจ่าย',tot-got,'#FEF3C7')}${cd('ใช้น้ำรวม (หน่วย)',wt,'#F3E8FF')}</div>
+ $('#B').innerHTML=chips()+`<div id="IS"></div><div style="display:flex;flex-wrap:wrap;gap:8px">${cd('ต้องเก็บ (บาท)',tot,'#E0F2FE')}${cd('เก็บแล้ว',got,'#DCFCE7')}${cd('ค้างจ่าย',tot-got,'#FEF3C7')}${cd('ใช้น้ำรวม (หน่วย)',wt,'#F3E8FF')}</div>
  ${U.r=='admin'?pend(rw):''}<h3>ยังไม่ได้จด (${un.length})</h3>${un.map(h=>rw(h,'หมู่ '+h.moo,`tab='m';show();ent('${h.id}')`)).join('')||'<p>จดครบทุกหลังแล้ว ✓</p>'}
  <h3>ค้างจ่าย (${dl.length})</h3>${dl.map(h=>rw(h,h.cur.total+' บาท',`tab='k';show();pay1('${h.id}')`)).join('')||'<p>ไม่มีรายการค้าง</p>'}
- ${isC?'<p>รอบนี้ปิดแล้ว (ผู้ช่วยแก้เลขไม่ได้)</p>':''}${U.r=='admin'?`<button class="bt s" onclick="closeP(${isC?0:1})">${isC?'เปิดรอบนี้อีกครั้ง':'ปิดรอบ '+mt(M)}</button>`:''}`}
+ ${isC?'<p>รอบนี้ปิดแล้ว (ผู้ช่วยแก้เลขไม่ได้)</p>':''}${U.r=='admin'?`<button class="bt s" onclick="closeP(${isC?0:1})">${isC?'เปิดรอบนี้อีกครั้ง':'ปิดรอบ '+mt(M)}</button>`:''}`;chkIss()}
+async function chkIss(){
+ if(U.r!='admin')return;
+ try{const j=(await api({act:'issues'})).iss,n=j.e.length+j.w.length,el=$('#IS');if(!n||!el)return;
+  el.innerHTML=`<div style="background:#FEE2E2;border-radius:12px;padding:10px;margin:10px 0"><b>พบปัญหาข้อมูลบ้าน ${j.e.length} ข้อ${j.w.length?' และข้อควรตรวจ '+j.w.length+' ข้อ':''}</b><br><small>${j.e.concat(j.w).slice(0,8).map(esc).join('<br>')}${n>8?'<br>…อีก '+(n-8)+' ข้อ (ดูในแท็บ Households)':''}</small></div>`}catch(e){}}
 async function closeP(v){
  if(!confirm(v?'ปิดรอบ '+mt(M)+' ? หลังปิด ผู้ช่วยจะแก้เลขไม่ได้':'เปิดรอบนี้อีกครั้ง?'))return;
  try{await api({act:'close',month:M,v:v?'Y':''});D=await api({act:'data',month:M});show()}catch(e){alert(e.message)}}
