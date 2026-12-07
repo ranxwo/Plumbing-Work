@@ -1,4 +1,4 @@
-const V='napan-v2',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='napan-v3',F=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(f=>c.add(f).catch(()=>{})))));
  self.skipWaiting();
