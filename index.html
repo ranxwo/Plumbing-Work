@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ระบบน้ำประปาหมู่บ้านนาเจริญ</title>
+<title>การประปาหมู่บ้าน หมู่บ้านนาเจริญ</title>
 <script src="config.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0891D1">
@@ -67,7 +67,7 @@ async function api(o){
 function toast(h,ms=4000){const t=$('#toast');t.innerHTML=h;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms)}
 
 async function login(){
- A.innerHTML='<div class="w"><h2>ระบบน้ำประปาหมู่บ้านนาเจริญ</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();
+ A.innerHTML='<div class="w"><h2>การประปาหมู่บ้าน หมู่บ้านนาเจริญ</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();
  try{$('#n').innerHTML=(await api({act:'staff'})).staff.map(s=>`<option>${esc(s)}</option>`).join('')}catch(e){alert('เชื่อมต่อไม่ได้: '+e.message)}}
 async function go(){try{const n=$('#n').value,p=$('#p').value;U={n,p};U.r=(await api({act:'login'})).role;localStorage.u=JSON.stringify(U);load()}catch(e){alert(e.message);U=null}}
 function lo(){localStorage.removeItem('u');U=null;login()}
