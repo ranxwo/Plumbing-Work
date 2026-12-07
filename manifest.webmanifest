@@ -1,5 +1,5 @@
 {
-"name":"ประปาหมู่บ้านนาแปน","short_name":"ประปานาแปน","lang":"th",
+"name":"ระบบน้ำประปาหมู่บ้านนาเจริญ","short_name":"ประปานาเจริญ","lang":"th",
 "start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
 "background_color":"#F0F9FF","theme_color":"#0891D1",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},

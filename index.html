@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ประปาหมู่บ้านนาแปน</title>
+<title>ระบบน้ำประปาหมู่บ้านนาเจริญ</title>
 <script src="config.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0891D1">
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ประปานาแปน">
+<meta name="apple-mobile-web-app-title" content="ประปานาเจริญ">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),NOW=ym(ne
 const mt=m=>{const[y,n]=m.split('-');return TH[n-1]+' '+(+y+543)};
 const fd=d=>{if(!d)return'';const[a,b,c]=d.split('-');return c+'/'+b+'/'+String((+a+543)%100)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let U=JSON.parse(localStorage.u||'null'),M=NOW,D,moo=0,todo=0,q='',tab='m',cur,ci=0,tt,PI=0,OKP='',kf=0;
+let U=JSON.parse(localStorage.u||'null'),M=NOW,D,moo=0,todo=0,q='',tab='m',cur,ci=0,tt,PI=0,OKP='',kf=0,SY=0,OFF=0,CT=0,PH='';
 
 function baht(n){const d=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],u=['','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'],t=String(n),L=t.length;let s='';
  for(let i=0;i<L;i++){const c=+t[i],p=L-1-i;if(!c)continue;
@@ -59,13 +59,13 @@ function baht(n){const d=['ศูนย์','หนึ่ง','สอง','ส�
  return(s||'ศูนย์')+'บาทถ้วน'}
 async function api(o){
  if(!/^https:\/\/script\.google\.com\//.test(API))throw Error('ยังไม่ได้ตั้งค่า URL ของระบบ (ไฟล์ config.js)');
- const r=await fetch(API,{method:'POST',body:JSON.stringify({...o,user:U&&U.n,pin:U&&U.p})}),x=await r.text();let j;
+ let x,j;try{x=await(await fetch(API,{method:'POST',body:JSON.stringify({...o,user:U&&U.n,pin:U&&U.p})})).text()}catch(e){throw Object.assign(Error('ไม่มีอินเทอร์เน็ต'),{net:1})}
  try{j=JSON.parse(x)}catch(e){throw Error('เชื่อมต่อระบบไม่ได้ ตรวจ URL ใน config.js และการเผยแพร่ Apps Script (ผู้มีสิทธิ์เข้าถึง: ทุกคน)')}
  if(j.error)throw Error(j.error);return j}
 function toast(h,ms=4000){const t=$('#toast');t.innerHTML=h;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms)}
 
 async function login(){
- A.innerHTML='<div class="w"><h2>ประปาหมู่บ้านนาแปน</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();
+ A.innerHTML='<div class="w"><h2>ระบบน้ำประปาหมู่บ้านนาเจริญ</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();
  try{$('#n').innerHTML=(await api({act:'staff'})).staff.map(s=>`<option>${esc(s)}</option>`).join('')}catch(e){alert('เชื่อมต่อไม่ได้: '+e.message)}}
 async function go(){try{const n=$('#n').value,p=$('#p').value;U={n,p};U.r=(await api({act:'login'})).role;localStorage.u=JSON.stringify(U);load()}catch(e){alert(e.message);U=null}}
 function lo(){localStorage.removeItem('u');U=null;login()}
@@ -75,7 +75,7 @@ async function load(){
   if(!PI){PI=1;const t=new Date(),pm=ym(new Date(t.getFullYear(),t.getMonth()-1,1));
    if(M==NOW&&t.getDate()<=(+D.S.late_day||10)){const P=await api({act:'data',month:pm});
     if(P.H.some(h=>h.cur)&&P.H.some(h=>!h.cur)&&!String(P.S.closed||'').split(',').includes(pm)){M=pm;D=P}}}
-  show()}catch(e){alert(e.message);A.innerHTML='<div class="w"><button class="bt" onclick="load()">ลองใหม่</button><button class="bt s" onclick="lo()">เปลี่ยนผู้ใช้</button></div>'}}
+  cs();show();sync()}catch(e){if(e.net&&lc()){OFF=1;show();return}alert(e.message);A.innerHTML='<div class="w"><button class="bt" onclick="load()">ลองใหม่</button><button class="bt s" onclick="lo()">เปลี่ยนผู้ใช้</button></div>'}}
 function mv(d){const[y,n]=M.split('-').map(Number),m=ym(new Date(y,n-1+d,1));if(m>NOW)return;if(m<NOW&&!confirm('เปิดดูเดือน '+mt(m)+' ?'))return;M=m;load()}
 
 const moos=()=>[...new Set(D.H.map(h=>h.moo))].sort((a,b)=>a-b);
@@ -86,23 +86,23 @@ function show(){
  const dn=D.H.filter(h=>h.cur).length,T={m:'จดมิเตอร์ รอบค่าน้ำเดือน',c:'คัดลอกลงสมุด เดือน',p:'พิมพ์ใบเสร็จ เดือน',k:'เก็บเงิน เดือน',s:'สรุป เดือน'};
  A.innerHTML=`<div class="hd ${M<NOW?'old':''}"><div class="mn"><div><small>${T[tab]}</small><b>${mt(M)}</b></div><div><button onclick="mv(-1)">‹</button> <button onclick="mv(1)">›</button></div></div>
  ${M<NOW?'<small>จดค้างของรอบเดือนที่ผ่านมา · วันที่จดบันทึกตามวันจริง</small><br>':''}<div class="bar"><i style="width:${D.H.length?dn*100/D.H.length:0}%"></i></div>
- <small>จดแล้ว ${dn} / ${D.H.length} หลัง · ${esc(U.n)} <u onclick="lo()">ออก</u>${IP?' · <u onclick="inst()">ติดตั้งแอป</u>':''}</small></div><div class="w" id="B"></div>
+ <small>จดแล้ว ${dn} / ${D.H.length} หลัง · ${esc(U.n)}${OFF?' · ออฟไลน์':''}${qget().length?` · <u onclick="qv()">รอส่ง ${qget().length}</u>`:''} <u onclick="lo()">ออก</u>${IP?' · <u onclick="inst()">ติดตั้งแอป</u>':''}</small></div><div class="w" id="B"></div>
  <div class="nv">${[['m','จดมิเตอร์'],['c','ลงสมุด'],['p','พิมพ์'],['k','เก็บเงิน'],['s','สรุป']].map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';show()">${t[1]}</a>`).join('')}</div>`;
  ({m:viewM,c:viewC,p:viewP,k:viewK,s:viewS})[tab]()}
 
 /* ---- จดมิเตอร์ ---- */
 function viewM(){
- $('#B').innerHTML=chips()+`<input placeholder="ค้นหาชื่อ หรือ เลขที่บ้าน" value="${esc(q)}" oninput="q=this.value;lm()"><label style="display:block;margin:8px 0"><input type="checkbox" style="width:auto" ${todo?'checked':''} onchange="todo=this.checked?1:0;lm()"> ดูเฉพาะที่ยังไม่จด</label><div id="L"></div>`;lm()}
+ $('#B').innerHTML=chips()+`<input placeholder="ค้นหาชื่อ หรือ เลขที่บ้าน" value="${esc(q)}" oninput="q=this.value;lm()"><label style="display:block;margin:8px 0"><input type="checkbox" style="width:auto" ${todo?'checked':''} onchange="todo=this.checked?1:0;lm()"> ดูเฉพาะที่ยังไม่จด</label><div id="L"></div><button class="bt s" onclick="prep()">เตรียมออกจด (เก็บข้อมูลไว้ในเครื่อง)</button><small>${CT?'ข้อมูลในเครื่องล่าสุด '+new Date(CT).toLocaleString('th-TH'):''}</small>`;lm()}
 function lm(){
- const L=D.H.filter(h=>(!moo||h.moo==moo)&&(!todo||!h.cur)&&(!q||(h.name+' '+h.no).includes(q)));
- $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur?'ok':''}" onclick="ent('${h.id}')"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo}${h.cur?' · เลข '+h.cur.cur+' · '+h.cur.total+' บาท':''}</small></div><span>${h.cur?'✓ จดแล้ว':'ยังไม่จด'}</span></div>`).join('')||'<p>ไม่พบรายชื่อ</p>'}
+ const L=D.H.filter(h=>(!moo||h.moo==moo)&&(!todo||!h.cur)&&(!q||(h.name+' '+h.no+' '+h.meter).includes(q)));
+ $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur?'ok':''}" onclick="ent('${h.id}')"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo} · มิเตอร์ ${esc(h.meter)}${h.cur?' · เลข '+h.cur.cur+' · '+h.cur.total+' บาท':''}</small></div><span>${h.cur?(h.cur.pend?'⏳ รอส่ง':'✓ จดแล้ว'):'ยังไม่จด'}</span></div>`).join('')||'<p>ไม่พบรายชื่อ</p>'}
 function ent(id){
  const h=D.H.find(x=>x.id==id),r=h.cur;cur=h;if(r&&r.oldEnd!=='')return ent2(id);
  $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">${esc(h.name)}</h2><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} มาตรวัด ${esc(h.meter)}</small>
  ${r?`<p style="background:#FEF3C7;padding:8px;border-radius:10px">จดไว้แล้ว (${r.cur}) แก้เลขได้ด้านล่าง</p>`:''}
  <div class="rw"><span>เลขเดือนที่แล้ว</span><b>${h.prevCur}</b></div><p>เลขมิเตอร์ตอนนี้ คือ?</p>
  <input id="in" type="number" inputmode="numeric" value="${r?r.cur:''}" oninput="calc()"><div id="cc" style="background:#DCFCE7;border-radius:12px;padding:10px;margin-top:10px;color:#14532D"></div></div>
- <button class="bt" onclick="sv(this)">${r?'บันทึกการแก้ไข':'บันทึก แล้วไปบ้านถัดไป'}</button><button class="bt s" onclick="ent2('${h.id}')">เปลี่ยนมิเตอร์ใหม่</button>${r?'<button class="bt r" onclick="cx()">ยกเลิกรายการนี้</button>':''}`;
+ ${phHtml(h)}<button class="bt" onclick="sv(this)">${r?'บันทึกการแก้ไข':'บันทึก แล้วไปบ้านถัดไป'}</button><button class="bt s" onclick="ent2('${h.id}')">เปลี่ยนมิเตอร์ใหม่</button>${r?'<button class="bt r" onclick="cx()">ยกเลิกรายการนี้</button>':''}`;
  calc();$('#in').focus()}
 function calc(){
  const v=$('#in').value,u=v===''?null:v-cur.prevCur,P=+D.S.price,F=+D.S.fee;
@@ -110,13 +110,15 @@ function calc(){
 async function sv(b){
  const v=$('#in').value,h=cur;if(v==='')return alert('กรอกเลขมิเตอร์ก่อน');const u=v-h.prevCur;
  if(u<0)return alert('เลขน้อยกว่าเดือนที่แล้ว กรุณาตรวจเลขอีกครั้ง\n(ถ้าเปลี่ยนมิเตอร์ใหม่ ให้กดปุ่ม เปลี่ยนมิเตอร์ใหม่)');
- if(u==0&&!confirm('ไม่ได้ใช้น้ำเลยใช่ไหม?'))return;
- if(h.avg&&u>Math.max(h.avg*3,30)&&!confirm(`เดือนนี้ใช้ ${u} หน่วย ปกติใช้ประมาณ ${Math.round(h.avg)} หน่วย ถูกต้องไหม?`))return;
+ let need=0;if(u==0){if(!confirm('ไม่ได้ใช้น้ำเลยใช่ไหม?'))return;need=1}
+ if(h.avg&&u>Math.max(h.avg*3,30)){if(!confirm(`เดือนนี้ใช้ ${u} หน่วย ปกติใช้ประมาณ ${Math.round(h.avg)} หน่วย ถูกต้องไหม?`))return;need=1}
+ if(need&&!PH&&!(h.cur&&h.cur.photo))return alert('เลขผิดปกติ กรุณาถ่ายรูปมิเตอร์เป็นหลักฐานก่อนบันทึก (กดปุ่ม ถ่ายรูปมิเตอร์)');
  if(M<NOW&&OKP!=M){if(!confirm('บันทึกเป็นรอบค่าน้ำเดือน '+mt(M)+' (วันที่จดคือวันนี้) ใช่ไหม?'))return;OKP=M}
  const i=D.H.filter(x=>!moo||x.moo==moo).findIndex(x=>x.id==h.id),isNew=!h.cur;b.disabled=true;
- try{await api({act:'save',month:M,hid:h.id,cur:+v});D=await api({act:'data',month:M})}catch(e){b.disabled=false;return alert(e.message)}
+ let ql=0;const p={month:M,hid:h.id,cur:+v,day:today(),cid:cid(),photo:PH||undefined};
+ try{if(OFF||!navigator.onLine)throw Object.assign(Error(),{net:1});await api({act:'save',...p});D=await api({act:'data',month:M});cs()}catch(e){if(e.net){qadd(h,p);ql=1}else{b.disabled=false;return alert(e.message)}}
  const nx=D.H.filter(x=>!moo||x.moo==moo).slice(i+1).find(x=>!x.cur);
- show();toast('บันทึกแล้ว ✓'+(isNew?` <u onclick="undo('${h.id}')">ยกเลิก</u>`:''),10000);if(nx)ent(nx.id)}
+ show();toast(ql?'บันทึกในเครื่องแล้ว ✓ รอส่งเมื่อมีเน็ต':'บันทึกแล้ว ✓'+(isNew?` <u onclick="undo('${h.id}')">ยกเลิก</u>`:''),10000);if(nx)ent(nx.id)}
 async function undo(id){try{await api({act:'cancel',month:M,hid:id});D=await api({act:'data',month:M});show();toast('ยกเลิกแล้ว')}catch(e){alert(e.message)}}
 async function cx(){if(!confirm('ยกเลิกรายการจดของ '+cur.name+' ?'))return;await undo(cur.id)}
 
@@ -127,7 +129,7 @@ function viewC(){
  const h=L[ci],r=h.cur,ok=r.written=='Y',nw=L.filter(x=>x.cur.written=='Y').length,P=D.S.price,
  w=(l,s,v)=>`<div class="rw"><div><small>${l}</small><span>${s}</span></div><b>${v}</b></div>`;
  $('#B').innerHTML=chips()+`<p>เขียนแล้ว ${nw} / ${L.length} · บ้านที่ ${ci+1}</p><div class="cd">
- <small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} · ${ok?'✓ เขียนแล้ว':'ยังไม่ได้เขียน'}</small>
+ <small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} มิเตอร์ ${esc(r.meter||h.meter)} · ${ok?'✓ เขียนแล้ว':'ยังไม่ได้เขียน'}</small>
  ${w('เลขที่ (ใบเสร็จ)','',r.receipt)}${w('นาย / นาง / นางสาว',esc(h.name),'')}
  ${w('1. จดเดือนนี้ วันที่',fd(r.date),r.cur)}${w('จดเดือนก่อน วันที่',fd(h.prevDate)||'-',r.prev)}
  ${w(`หน่วยละ ${P} บาท จำนวน`,r.units+' หน่วย',r.water)}${r.oldEnd!==''?w('เปลี่ยนมิเตอร์','เก่าจบ '+r.oldEnd+' · ใหม่เริ่ม '+r.newStart,''):''}${w('2. ค่าบริการทั่วไป','เว้นว่าง','')}${r.arrears?w('3. ค่าค้างชำระเดือนก่อน','',r.arrears):w('3. ค่าค้างชำระเดือนก่อน','เว้นว่าง','')}${w('4. ค่าธรรมเนียม','',r.fee)}
@@ -139,7 +141,7 @@ function wd(id,v){
  if(v)ci=Math.min(ci+1,pl().length-1);viewC()}
 
 /* ---- เปลี่ยนมิเตอร์ใหม่ ---- */
-function nextMeter(m){m=String(m);const n=+m.slice(-2);return isNaN(n)?m+'-2':m.slice(0,-2)+String(n+1).padStart(2,'0')}
+function nextMeter(m){m=String(m);const used=new Set(D.H.map(x=>x.meter)),k=m.slice(0,-2);let n=+m.slice(-2),s;if(isNaN(n))return m+'-2';do{n++;s=k+String(n).padStart(2,'0')}while(used.has(s));return s}
 function ent2(id){
  const h=D.H.find(x=>x.id==id),r=h.cur,c=!!r&&r.oldEnd!=='';cur=h;
  $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">เปลี่ยนมิเตอร์ใหม่</h2><b>${esc(h.name)}</b><br><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} · มาตรวัดเดิม ${esc(c?r.oldMeter:h.meter)}</small>
@@ -149,7 +151,7 @@ function ent2(id){
  <p>เลขมาตรวัดใหม่ (ตั้งให้อัตโนมัติ แก้ได้)</p><input id="nm" value="${esc(c?r.meter:nextMeter(h.meter))}">
  <p>เลขมิเตอร์ใหม่ตอนนี้ คือ?</p><input id="in" type="number" inputmode="numeric" value="${c?r.cur:''}" oninput="calc2()">
  <div id="cc" style="background:#DCFCE7;border-radius:12px;padding:10px;margin-top:10px;color:#14532D"></div></div>
- <button class="bt" onclick="sv2(this)">บันทึกการเปลี่ยนมิเตอร์</button>`;calc2()}
+ ${phHtml(h)}<button class="bt" onclick="sv2(this)">บันทึกการเปลี่ยนมิเตอร์</button>`;calc2()}
 function calc2(){
  const oe=$('#oe').value,ns=$('#ns').value,v=$('#in').value,h=cur,P=+D.S.price,F=+D.S.fee;
  if(oe===''||ns===''||v==='')return $('#cc').textContent='กรอกเลขให้ครบ';
@@ -161,8 +163,9 @@ async function sv2(b){
  if(+oe<h.prevCur||+v<+ns)return alert('เลขไม่ถูกต้อง ตรวจอีกครั้ง');
  if(!confirm('บันทึกเปลี่ยนมิเตอร์ของ '+h.name+' ?\nใช้น้ำ '+((oe-h.prevCur)+(v-ns))+' หน่วย'+(U.r=='admin'?'':'\n(ผู้ใหญ่บ้านต้องตรวจยืนยันอีกครั้ง)')))return;
  b.disabled=true;
- try{await api({act:'save',month:M,hid:h.id,cur:+v,chg:{oldEnd:+oe,newStart:+ns,newMeter:nm}});D=await api({act:'data',month:M})}catch(e){b.disabled=false;return alert(e.message)}
- show();toast('บันทึกการเปลี่ยนมิเตอร์แล้ว ✓',6000)}
+ const p={month:M,hid:h.id,cur:+v,day:today(),cid:cid(),photo:PH||undefined,chg:{oldEnd:+oe,newStart:+ns,newMeter:nm}};let ql=0;
+ try{if(OFF||!navigator.onLine)throw Object.assign(Error(),{net:1});await api({act:'save',...p});D=await api({act:'data',month:M});cs()}catch(e){if(e.net){qadd(h,p);ql=1}else{b.disabled=false;return alert(e.message)}}
+ show();toast(ql?'บันทึกในเครื่องแล้ว ✓ รอส่งเมื่อมีเน็ต':'บันทึกการเปลี่ยนมิเตอร์แล้ว ✓',6000)}
 function pend(rw){
  const L=D.H.filter(h=>h.cur&&h.cur.chk=='Y');
  return L.length?`<h3>รอตรวจยืนยัน เปลี่ยนมิเตอร์ (${L.length})</h3>`+L.map(h=>rw(h,'ตรวจ',`cf('${h.id}')`)).join(''):''}
@@ -171,15 +174,64 @@ async function cf(id){
  if(!confirm(h.name+'\nมิเตอร์เก่าจบที่ '+r.oldEnd+' มิเตอร์ใหม่เริ่ม '+r.newStart+' เลขตอนนี้ '+r.cur+'\nใช้น้ำ '+r.units+' หน่วย ถูกต้องไหม?\n(กดยกเลิกเพื่อไปแก้ไข)'))return ent2(id);
  try{await api({act:'confirm',month:M,hid:id});D=await api({act:'data',month:M});show();toast('ยืนยันแล้ว ✓')}catch(e){alert(e.message)}}
 
+/* ---- รูปมิเตอร์ ---- */
+function phHtml(h){PH='';return `<label class="bt s" style="text-align:center"><input id="pf" type="file" accept="image/*" capture="environment" style="display:none" onchange="pick(this)"><span id="pl">ถ่ายรูปมิเตอร์</span></label><img id="pt" style="display:none;max-width:100%;border-radius:12px;margin-top:8px">${h.cur&&h.cur.photo?`<button class="bt s" onclick="vp('${h.id}')">ดูรูปมิเตอร์ที่บันทึกไว้</button>`:''}`}
+function pick(i){
+ const f=i.files[0];if(!f)return;
+ const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  PH=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);$('#pl').textContent='✓ แนบรูปแล้ว (แตะเพื่อถ่ายใหม่)';$('#pt').src=PH;$('#pt').style.display='block'};
+ im.onerror=()=>alert('เปิดรูปไม่ได้ ลองถ่ายใหม่');im.src=u}
+async function vp(id){
+ try{const j=await api({act:'photo',month:M,hid:id}),d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px';
+  d.innerHTML='<img src="'+j.img+'" style="max-width:100%;max-height:100%;border-radius:8px">';d.onclick=()=>d.remove();document.body.appendChild(d)}catch(e){alert(e.message)}}
+
+/* ---- ออฟไลน์ ---- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ cid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+ qget=()=>{try{return JSON.parse(localStorage.napan_q||'[]')}catch(e){return[]}},qset=a=>{try{localStorage.napan_q=JSON.stringify(a)}catch(e){a.forEach(x=>{delete x.p.photo});try{localStorage.napan_q=JSON.stringify(a);alert('พื้นที่ในเครื่องเต็ม ตัดรูปที่รอส่งออก กรุณาส่งข้อมูลก่อน')}catch(_){alert('พื้นที่ในเครื่องเต็ม บันทึกไม่ได้')}}};
+function cs(){OFF=0;CT=Date.now();try{localStorage['c_'+M]=JSON.stringify({t:CT,D});localStorage.lm=M}catch(e){}}
+function lc(){try{M=localStorage.lm||M;const c=JSON.parse(localStorage['c_'+M]||'null');if(c){D=c.D;CT=c.t;return 1}}catch(e){}return 0}
+function qadd(h,p){
+ const P=+D.S.price,F=+D.S.fee,g=p.chg,u=g?(g.oldEnd-h.prevCur)+(p.cur-g.newStart):p.cur-h.prevCur,w=u*P,o=h.owed||0;
+ qset(qget().filter(x=>!(x.p.hid==p.hid&&x.p.month==p.month&&(!x.p.chg||g))).concat([{id:p.cid,p,name:h.name,no:h.no}]));
+ h.cur={prev:h.prevCur,cur:p.cur,units:u,water:w,fee:F,total:w+F+o,receipt:h.cur?h.cur.receipt:'รอเลขที่',date:p.day,written:'',reader:U.n,arrears:o,paid:'',paidDate:'',paidBy:'',
+  meter:g?g.newMeter:h.meter,oldMeter:g?h.meter:'',oldEnd:g?g.oldEnd:'',newStart:g?g.newStart:'',chk:'',pend:1};
+ cs()}
+async function sync(f){
+ if(SY||!U||!qget().length||!navigator.onLine)return;SY=1;
+ try{
+  let L=qget(),sent=0;
+  for(const it of L.slice()){
+   if(it.err&&!f)continue;delete it.err;
+   try{
+    const j=await api({act:'save',...it.p,q:1});
+    if(j.conflict&&confirm(it.name+': ในระบบมีเลข '+j.conflict.cur+' (จดโดย '+j.conflict.reader+') แต่เครื่องนี้จดเลข '+it.p.cur+'\nกดตกลง = ใช้เลขของเครื่องนี้ / กดยกเลิก = ใช้เลขในระบบ'))await api({act:'save',...it.p,q:1,force:1});
+    L=L.filter(x=>x.id!=it.id);sent++;
+   }catch(e){if(e.net)break;it.err=e.message}
+   qset(L);
+  }
+  if(sent){D=await api({act:'data',month:M});cs();if(!$('#in'))show();toast('ส่งข้อมูลแล้ว '+sent+' รายการ ✓',5000)}
+ }catch(e){}finally{SY=0}
+}
+function qv(){
+ const L=qget();
+ $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h3>รายการรอส่ง (${L.length})</h3>${L.map(x=>`<div class="rw"><div><b>${esc(x.no)} ${esc(x.name)}</b><br><small>เลข ${x.p.cur} · ${fd(x.p.day)}${x.err?'<br><span style="color:#B91C1C">'+esc(x.err)+'</span>':''}</small></div>${x.err?`<span class="ch" onclick="qdel('${x.id}')">ลบ</span>`:''}</div>`).join('')||'<p>ไม่มีรายการรอส่ง</p>'}</div><button class="bt" onclick="sync(1).then(qv)">ส่งเลย</button>`}
+function qdel(id){if(!confirm('ลบรายการนี้ออกจากคิว? (เลขนี้จะไม่ถูกส่ง)'))return;qset(qget().filter(x=>x.id!=id));qv()}
+async function prep(){if(!navigator.onLine)return alert('ต้องมีอินเทอร์เน็ตตอนเตรียมข้อมูล');await load();toast('เตรียมข้อมูลแล้ว ✓ ใช้จดตอนไม่มีเน็ตได้',5000)}
+addEventListener('online',()=>{if(qget().length)sync();else if(OFF)load()});
+setInterval(()=>{if(navigator.onLine)sync()},60000);
+
 /* ---- เก็บเงิน ---- */
 function viewK(){
  $('#B').innerHTML=chips()+`<div>${[['ยังไม่จ่าย',0],['จ่ายแล้ว',1],['ทั้งหมด',2]].map(f=>`<span class="ch ${kf==f[1]?'on':''}" onclick="kf=${f[1]};viewK()">${f[0]}</span>`).join('')}</div><input placeholder="ค้นหาชื่อ หรือ เลขที่บ้าน" value="${esc(q)}" oninput="q=this.value;lk()"><div id="L" style="margin-top:8px"></div>`;lk()}
 function lk(){
- const L=pl().filter(h=>(kf==2||(kf==1)==!!h.cur.paid)&&(!q||(h.name+' '+h.no).includes(q)));
- $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur.paid?'ok':''}" onclick="pay1('${h.id}')"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo}${h.cur.arrears?' · รวมค้าง '+h.cur.arrears:''}</small></div><div style="text-align:right"><b style="font-size:22px">${h.cur.total}</b><br><small>${h.cur.paid?'✓ จ่ายแล้ว':'ยังไม่จ่าย'}</small></div></div>`).join('')||'<p>ไม่พบรายการ</p>'}
+ const L=pl().filter(h=>(kf==2||(kf==1)==!!h.cur.paid)&&(!q||(h.name+' '+h.no+' '+h.meter).includes(q)));
+ $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur.paid?'ok':''}" onclick="pay1('${h.id}')"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo} · มิเตอร์ ${esc(h.meter)}${h.cur.arrears?' · รวมค้าง '+h.cur.arrears:''}</small></div><div style="text-align:right"><b style="font-size:22px">${h.cur.total}</b><br><small>${h.cur.paid?'✓ จ่ายแล้ว':'ยังไม่จ่าย'}</small></div></div>`).join('')||'<p>ไม่พบรายการ</p>'}
 function pay1(id){
  const h=D.H.find(x=>x.id==id),r=h.cur;cur=h;
- $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">${esc(h.name)}</h2><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} · เลขที่ ${r.receipt}</small>
+ $('#B').innerHTML=`<div class="cd"><span class="ch" onclick="show()">‹ กลับ</span><h2 style="margin:4px 0">${esc(h.name)}</h2><small>บ้านเลขที่ ${esc(h.no)} หมู่ ${h.moo} มิเตอร์ ${esc(r.meter||h.meter)} · เลขที่ ${r.receipt}</small>
  <div class="rw"><span>ค่าน้ำ ${r.units} หน่วย</span><b>${r.water}</b></div><div class="rw"><span>ค่าธรรมเนียม</span><b>${r.fee}</b></div><div class="rw"><span>ค่าค้างชำระเดือนก่อน</span><b>${r.arrears}</b></div>
  <div style="background:${r.paid?'#DCFCE7':'#FEF3C7'};border-radius:12px;padding:10px;margin-top:10px"><div class="mn"><span>รวมเป็นเงิน</span><b style="font-size:36px">${r.total} บาท</b></div>${r.paid?'✓ รับเงินแล้ว '+fd(r.paidDate)+' โดย '+esc(r.paidBy):'ยังไม่ได้รับเงิน'}</div></div>
  ${r.paid?'<button class="bt r" onclick="pay2(0)">ยกเลิกการรับเงิน</button>':`<button class="bt" onclick="pay2(1)">บันทึกรับเงิน ${r.total} บาท</button>`}`}
@@ -196,25 +248,25 @@ function viewS(){
  sm=a=>a.reduce((s,h)=>s+h.cur.total,0),tot=sm(A0),got=sm(A0.filter(h=>h.cur.paid)),wt=A0.reduce((s,h)=>s+h.cur.units,0),
  isC=String(D.S.closed||'').split(',').includes(M),
  cd=(l,v,c)=>`<div style="flex:1;min-width:44%;background:${c};border-radius:14px;padding:10px 12px"><small>${l}</small><div style="font-size:26px;font-weight:500">${v}</div></div>`,
- rw=(h,v,f)=>`<div class="it" onclick="${f}"><b>${esc(h.no)}  ${esc(h.name)}</b><span>${v}</span></div>`;
+ rw=(h,v,f)=>`<div class="it" onclick="${f}"><div><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>มิเตอร์ ${esc(h.meter)}</small></div><span>${v}</span></div>`;
  $('#B').innerHTML=chips()+`<div id="IS"></div><div style="display:flex;flex-wrap:wrap;gap:8px">${cd('ต้องเก็บ (บาท)',tot,'#E0F2FE')}${cd('เก็บแล้ว',got,'#DCFCE7')}${cd('ค้างจ่าย',tot-got,'#FEF3C7')}${cd('ใช้น้ำรวม (หน่วย)',wt,'#F3E8FF')}</div>
  ${U.r=='admin'?pend(rw):''}<h3>ยังไม่ได้จด (${un.length})</h3>${un.map(h=>rw(h,'หมู่ '+h.moo,`tab='m';show();ent('${h.id}')`)).join('')||'<p>จดครบทุกหลังแล้ว ✓</p>'}
  <h3>ค้างจ่าย (${dl.length})</h3>${dl.map(h=>rw(h,h.cur.total+' บาท',`tab='k';show();pay1('${h.id}')`)).join('')||'<p>ไม่มีรายการค้าง</p>'}
  ${isC?'<p>รอบนี้ปิดแล้ว (ผู้ช่วยแก้เลขไม่ได้)</p>':''}${U.r=='admin'?`<button class="bt s" onclick="closeP(${isC?0:1})">${isC?'เปิดรอบนี้อีกครั้ง':'ปิดรอบ '+mt(M)}</button>`:''}`;chkIss()}
 async function chkIss(){
  if(U.r!='admin')return;
- try{const j=(await api({act:'issues'})).iss,n=j.e.length+j.w.length,el=$('#IS');if(!n||!el)return;
-  el.innerHTML=`<div style="background:#FEE2E2;border-radius:12px;padding:10px;margin:10px 0"><b>พบปัญหาข้อมูลบ้าน ${j.e.length} ข้อ${j.w.length?' และข้อควรตรวจ '+j.w.length+' ข้อ':''}</b><br><small>${j.e.concat(j.w).slice(0,8).map(esc).join('<br>')}${n>8?'<br>…อีก '+(n-8)+' ข้อ (ดูในแท็บ Households)':''}</small></div>`}catch(e){}}
+ try{const j=(await api({act:'issues'})).iss,n=j.e.length,el=$('#IS');if(!n||!el)return;
+  el.innerHTML=`<div style="background:#FEE2E2;border-radius:12px;padding:10px;margin:10px 0"><b>พบปัญหาข้อมูลบ้าน ${j.e.length} ข้อ</b><br><small>${j.e.slice(0,8).map(esc).join('<br>')}${n>8?'<br>…อีก '+(n-8)+' ข้อ (ดูในแท็บ Households)':''}</small></div>`}catch(e){}}
 async function closeP(v){
  if(!confirm(v?'ปิดรอบ '+mt(M)+' ? หลังปิด ผู้ช่วยจะแก้เลขไม่ได้':'เปิดรอบนี้อีกครั้ง?'))return;
  try{await api({act:'close',month:M,v:v?'Y':''});D=await api({act:'data',month:M});show()}catch(e){alert(e.message)}}
 
 /* ---- พิมพ์ใบเสร็จ A4 (4 ใบ/แผ่น) ---- */
 function viewP(){
- const n=pl().length;
+ const n=pl().filter(h=>!h.cur.pend).length;
  $('#B').innerHTML=chips()+`<div class="cd"><p>จะพิมพ์ใบเสร็จ <b>${n}</b> ใบ (${Math.ceil(n/4)} แผ่น A4 แนวนอน แผ่นละ 4 ใบ)</p><p style="font-size:14px">ตั้งค่าตอนพิมพ์: กระดาษ A4 แนวนอน ขนาด 100% ไม่ย่อ และใช้คอมพิวเตอร์พิมพ์จะง่ายที่สุด</p></div><button class="bt" onclick="pr()">พิมพ์ใบเสร็จ</button>`}
 function pr(){
- const L=pl();if(!L.length)return alert('ยังไม่มีรายการ');let s='';
+ const L=pl().filter(h=>!h.cur.pend);if(!L.length)return alert('ยังไม่มีรายการที่พิมพ์ได้ (รายการรอส่งยังไม่มีเลขที่ใบเสร็จ)');let s='';
  for(let i=0;i<L.length;i+=4)s+='<div class="sh">'+L.slice(i,i+4).map(rc).join('')+'</div>';
  $('#sheets').innerHTML=s;print()}
 function rc(h){
