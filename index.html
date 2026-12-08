@@ -89,7 +89,7 @@ function show(){
  A.innerHTML=`<div class="hd ${M<NOW?'old':''}"><div class="mn"><div><small>${T[tab]}</small><b>${mt(M)}</b></div><div><button onclick="mv(-1)">‹</button> <button onclick="mv(1)">›</button></div></div>
  ${M<NOW?'<small>จดค้างของรอบเดือนที่ผ่านมา · วันที่จดบันทึกตามวันจริง</small><br>':''}<div class="bar"><i style="width:${D.H.length?dn*100/D.H.length:0}%"></i></div>
  <small>จดแล้ว ${dn} / ${D.H.length} หลัง · ${esc(U.n)}${OFF?' · ออฟไลน์':''}${qget().length?` · <u onclick="qv()">รอส่ง ${qget().length}</u>`:''} <u onclick="lo()">ออก</u>${IP?' · <u onclick="inst()">ติดตั้งแอป</u>':''}</small></div><div class="w" id="B"></div>
- <div class="nv">${[['m','จดมิเตอร์'],['c','ลงสมุด'],['p','พิมพ์'],['k','เก็บเงิน'],['s','สรุป']].map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';show()">${t[1]}</a>`).join('')}</div>`;
+ <div class="nv">${[['m','จดมิเตอร์'],['k','เก็บเงิน'],['p','พิมพ์'],['s','สรุป'],['c','ลงสมุด']].map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';show()">${t[1]}</a>`).join('')}</div>`;
  ({m:viewM,c:viewC,p:viewP,k:viewK,s:viewS})[tab]()}
 
 /* ---- จดมิเตอร์ ---- */
