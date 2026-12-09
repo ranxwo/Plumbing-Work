@@ -382,13 +382,31 @@ async function closeP(v){
  try{await api({act:'close',month:M,v:v?'Y':''});D=await api({act:'data',month:M});show()}catch(e){alert(e.message)}}
 
 /* ---- พิมพ์ใบเสร็จ A4 (4 ใบ/แผ่น) ---- */
+let PU=1,PD=0,PX=[];
+const pcand=()=>pl().filter(h=>!h.cur.pend).sort((a,b)=>ord(a,b,'co')),
+ pfil=()=>pcand().filter(h=>(!PU||!h.cur.printed)&&(!PD||!h.cur.paid));
 function viewP(){
- const n=pl().filter(h=>!h.cur.pend).length;
- $('#B').innerHTML=chips()+`<div class="cd"><p>จะพิมพ์ใบเสร็จ <b>${n}</b> ใบ (${Math.ceil(n/4)} แผ่น A4 แนวนอน แผ่นละ 4 ใบ)</p><p style="font-size:14px">ตั้งค่าตอนพิมพ์: กระดาษ A4 แนวนอน ขนาด 100% ไม่ย่อ และใช้คอมพิวเตอร์พิมพ์จะง่ายที่สุด</p></div><button class="bt" onclick="pr()">พิมพ์ใบเสร็จ</button>`}
-function pr(){
- const L=pl().filter(h=>!h.cur.pend);if(!L.length)return alert('ยังไม่มีรายการที่พิมพ์ได้ (รายการรอส่งยังไม่มีเลขที่ใบเสร็จ)');let s='';
- for(let i=0;i<L.length;i+=4)s+='<div class="sh">'+L.slice(i,i+4).map(rc).join('')+'</div>';
- $('#sheets').innerHTML=s;print()}
+ const wt=pl().filter(h=>h.cur.pend).length;
+ $('#B').innerHTML=chips()+`<div class="cd">
+ <label style="display:block;margin:6px 0"><input type="checkbox" style="width:auto" ${PU?'checked':''} onchange="PU=this.checked?1:0;PX=[];viewP()"> เฉพาะที่ยังไม่เคยพิมพ์</label>
+ <label style="display:block;margin:6px 0"><input type="checkbox" style="width:auto" ${PD?'checked':''} onchange="PD=this.checked?1:0;PX=[];viewP()"> เฉพาะที่ยังไม่จ่าย</label>
+ <small>เรียงตามแผนเก็บเงิน · A4 แนวนอน 100% แผ่นละ 4 ใบ${wt?' · '+wt+' รายการรอส่ง ยังพิมพ์ไม่ได้':''}</small></div>
+ <input placeholder="ค้นหาชื่อ หรือ เลขที่บ้าน" value="${esc(q)}" oninput="q=this.value;lp()" style="margin-top:8px">
+ <div id="L" style="margin-top:8px"></div><div id="PB"></div>`;lp()}
+function lp(){
+ const L=pfil().filter(h=>!q||(h.name+' '+h.no+' '+h.meter).includes(q));
+ $('#L').innerHTML=L.map(h=>`<div class="it ${h.cur.paid?'ok':''}"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" style="width:24px;height:24px" ${PX.includes(h.id)?'checked':''} onchange="ptg('${h.id}',this.checked)"><span><b>${esc(h.no)}  ${esc(h.name)}</b><br><small>หมู่ ${h.moo} · ${esc(h.meter)} · ${h.cur.total} บาท · ${h.cur.paid?'จ่ายแล้ว':'ยังไม่จ่าย'}</small></span></label><small>${h.cur.printed?'พิมพ์แล้ว '+fd(h.cur.printed.slice(0,10)):'ยังไม่พิมพ์'}</small></div>`).join('')||'<p>ไม่มีรายการ</p>';
+ $('#PB').innerHTML=`<button class="bt" onclick="pr(0)">พิมพ์ทั้งหมดที่เข้าเงื่อนไข (${pfil().length} ใบ)</button><button class="bt s" onclick="pr(1)">พิมพ์เฉพาะที่ติ๊กเลือก (${PX.filter(id=>pcand().some(h=>h.id==id)).length} ใบ)</button>`}
+function ptg(id,on){PX=on?[...PX,id]:PX.filter(x=>x!=id);lp()}
+function pr(sel){
+ const L=sel?pcand().filter(h=>PX.includes(h.id)):pfil();
+ if(!L.length)return alert(sel?'ยังไม่ได้ติ๊กเลือกบ้าน':'ไม่มีรายการที่พิมพ์ได้ตามเงื่อนไข');
+ let s='';for(let i=0;i<L.length;i+=4)s+='<div class="sh">'+L.slice(i,i+4).map(rc).join('')+'</div>';
+ $('#sheets').innerHTML=s;
+ addEventListener('afterprint',()=>setTimeout(()=>{if(confirm('พิมพ์เรียบร้อยไหม?\nกด ตกลง เพื่อบันทึกว่าพิมพ์ใบเสร็จ '+L.length+' ใบนี้แล้ว (ครั้งหน้าจะไม่พิมพ์ซ้ำ)\nกด ยกเลิก ถ้าพิมพ์ไม่สำเร็จ'))mkp(L.map(h=>h.id))},300),{once:true});
+ print()}
+async function mkp(ids){
+ try{await api({act:'printed',month:M,hids:ids});D=await api({act:'data',month:M});cs();PX=[];viewP();toast('บันทึกว่าพิมพ์แล้ว ✓',4000)}catch(e){alert(e.message)}}
 function rc(h){
  const r=h.cur,S=D.S,fx='display:flex;justify-content:space-between';
  return`<div class="rc"><div class="rb"><div style="text-align:center;font-weight:500;font-size:14pt">ใบเสร็จรับเงินค่าน้ำประปา</div><div style="text-align:center">${esc(S.title)}</div>
