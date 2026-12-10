@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>การประปาหมู่บ้าน หมู่บ้านนาเจริญ</title>
+<title>การประปาหมู่บ้าน</title>
 <script src="config.js"></script>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" id="mf" href="manifest.webmanifest">
 <meta name="theme-color" content="#0891D1">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ประปานาเจริญ">
+<meta name="apple-mobile-web-app-title" content="ประปาหมู่บ้าน">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -55,6 +55,22 @@ const fd=d=>{if(!d)return'';const[a,b,c]=d.split('-');return c+'/'+b+'/'+String(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let U=JSON.parse(localStorage.u||'null'),M=NOW,D,moo=0,todo=0,q='',tab='m',cur,ci=0,tt,PI=0,OKP='',kf=0,SY=0,OFF=0,CT=0,PH='',PM=+localStorage.napan_pm||0,PC=+localStorage.napan_pc||0,SKM=[],SKC=[];
 
+/* ---- ชื่อเว็บ/ชื่อแอป จากแท็บ Settings (village) ---- */
+const cap=()=>{try{return JSON.parse(localStorage.napan_app||'null')}catch(e){return null}};
+function setApp(a){
+ if(!a||!a.name)return;
+ document.title=a.name;
+ const am=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(am)am.content=a.short||a.name;
+ const h=$('#hn');if(h)h.textContent=a.name;
+ try{localStorage.napan_app=JSON.stringify(a)}catch(e){}
+ const l=$('#mf');
+ if(window.APP_STATIC_MANIFEST||!l||l.dataset.n===a.name)return;
+ const b=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''),
+  mf={name:a.name,short_name:a.short||a.name,lang:'th',start_url:b,scope:b,display:'standalone',orientation:'portrait',background_color:'#F0F9FF',theme_color:'#0891D1',
+   icons:[{src:b+'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:b+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:b+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+ if(l.dataset.u)URL.revokeObjectURL(l.dataset.u);
+ l.dataset.u=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));l.dataset.n=a.name;l.href=l.dataset.u}
+
 function baht(n){const d=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],u=['','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'],t=String(n),L=t.length;let s='';
  for(let i=0;i<L;i++){const c=+t[i],p=L-1-i;if(!c)continue;
   if(p==1&&c==1);else if(p==1&&c==2)s+='ยี่';else if(p==0&&c==1&&L>1&&t[L-2]!='0')s+='เอ็ด';else s+=d[c];s+=u[p]}
@@ -67,13 +83,13 @@ async function api(o){
 function toast(h,ms=4000){const t=$('#toast');t.innerHTML=h;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms)}
 
 async function login(){
- A.innerHTML='<div class="w"><h2>การประปาหมู่บ้าน หมู่บ้านนาเจริญ</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();
- try{$('#n').innerHTML=(await api({act:'staff'})).staff.map(s=>`<option>${esc(s)}</option>`).join('')}catch(e){alert('เชื่อมต่อไม่ได้: '+e.message)}}
+ A.innerHTML='<div class="w"><h2 id="hn">การประปาหมู่บ้าน</h2><select id="n"></select><input id="p" type="tel" inputmode="numeric" placeholder="PIN" style="margin-top:10px"><button class="bt" onclick="go()">เข้าใช้งาน</button><p id="ih" style="font-size:14px;color:#3D6E8F"></p></div>';ihint();setApp(cap());
+ try{const j=await api({act:'staff'});setApp(j.app);$('#n').innerHTML=j.staff.map(s=>`<option>${esc(s)}</option>`).join('')}catch(e){alert('เชื่อมต่อไม่ได้: '+e.message)}}
 async function go(){try{const n=$('#n').value,p=$('#p').value;U={n,p};U.r=(await api({act:'login'})).role;localStorage.u=JSON.stringify(U);load()}catch(e){alert(e.message);U=null}}
 function lo(){localStorage.removeItem('u');U=null;login()}
 async function load(){
  A.innerHTML='<div class="w">กำลังโหลด…</div>';
- try{D=await api({act:'data',month:M});
+ try{D=await api({act:'data',month:M});setApp({name:D.S.name,short:D.S.short});
   if(!PI){PI=1;const t=new Date(),pm=ym(new Date(t.getFullYear(),t.getMonth()-1,1));
    if(M==NOW&&t.getDate()<=(+D.S.late_day||10)){const P=await api({act:'data',month:pm});
     if(P.H.some(h=>h.cur)&&P.H.some(h=>!h.cur)&&!String(P.S.closed||'').split(',').includes(pm)){M=pm;D=P}}}
@@ -81,7 +97,7 @@ async function load(){
 function mv(d){const[y,n]=M.split('-').map(Number),m=ym(new Date(y,n-1+d,1));if(m>NOW)return;if(m<NOW&&!confirm('เปิดดูเดือน '+mt(m)+' ?'))return;M=m;load()}
 
 const moos=()=>[...new Set(D.H.map(h=>h.moo))].sort((a,b)=>a-b);
-const chips=()=>'<div>'+[0,...moos()].map(m=>`<span class="ch ${moo==m?'on':''}" onclick="moo=${m};ci=0;show()">${m?'หมู่ '+m:'ทั้งหมด'}</span>`).join('')+'</div>';
+const chips=()=>moos().length<2?'':'<div>'+[0,...moos()].map(m=>`<span class="ch ${moo==m?'on':''}" onclick="moo=${m};ci=0;show()">${m?'หมู่ '+m:'ทั้งหมด'}</span>`).join('')+'</div>';
 const pl=()=>D.H.filter(h=>h.cur&&(!moo||h.moo==moo));
 
 function show(){
@@ -426,5 +442,5 @@ function ihint(){const s=matchMedia('(display-mode: standalone)').matches||navig
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!s)$('#ih').textContent='ติดตั้งแอป: กดปุ่มแชร์ ในเบราว์เซอร์ Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
  else if(!s)$('#ih').innerHTML='ติดตั้งแอป: เมนู ⋮ ของ Chrome แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"'}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-U?load():login();
+setApp(cap());U?load():login();
 </script></body></html>
